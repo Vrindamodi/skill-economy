@@ -13,6 +13,7 @@ import PostDetailPage from './pages/PostDetailPage';
 import ChatPage from './pages/ChatPage';
 import ProfilePage from './pages/ProfilePage';
 import Payment from './pages/Payment';
+import SkillCapsuleCard from './pages/CapsulesPage';
 
 // Components
 import PrivateRoute from './components/PrivateRoute';
@@ -77,6 +78,14 @@ function App() {
             element={
               <PrivateRoute>
                 <ProfilePage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/capsules"
+            element={
+              <PrivateRoute>
+                <SkillCapsuleCard />
               </PrivateRoute>
             }
           />

@@ -45,10 +45,13 @@ const Navigation = () => {
                 Dashboard
               </Link>
               <Link to="/skills" className="text-dark-600 hover:text-primary-600 transition">
-                Skills
+                Explore
               </Link>
               <Link to="/payments" className="text-dark-600 hover:text-primary-600 transition">
                 Payments
+              </Link>
+              <Link to="/capsules" className="text-dark-600 hover:text-primary-600 transition">
+                Capsules
               </Link>
               <Link to="/chat" className="relative text-dark-600 hover:text-primary-600 transition">
                 <MessageSquare className="w-5 h-5" />
@@ -77,7 +80,7 @@ const Navigation = () => {
       </nav>
 
       {/* Mode Switcher */}
-      <div className="hidden md:block bg-dark-50 border-b border-dark-200">
+      {/* <div className="hidden md:block bg-dark-50 border-b border-dark-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center space-x-2 overflow-x-auto py-2">
             {modes.map((mode) => (
@@ -95,7 +98,7 @@ const Navigation = () => {
             ))}
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Mobile Sidebar */}
       {sidebarOpen && (

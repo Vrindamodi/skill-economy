@@ -1,5 +1,6 @@
-import create from 'zustand';
+import { create } from 'zustand';
 
+// auth: login, logout, updateuser, 
 export const useAuthStore = create((set) => ({
   token: localStorage.getItem('token') || null,
   userId: localStorage.getItem('userId') || null,
@@ -36,6 +37,8 @@ export const useAuthStore = create((set) => ({
   }
 }));
 
+
+// ui: setmode, togglesidebar, settheme
 export const useUIStore = create((set) => ({
   currentMode: localStorage.getItem('currentMode') || 'learn',
   sidebarOpen: true,
@@ -56,6 +59,7 @@ export const useUIStore = create((set) => ({
   }
 }));
 
+// skill: setskill, setuserskill, setselectedskill, setloading
 export const useSkillStore = create((set) => ({
   skills: [],
   userSkills: [],
@@ -68,6 +72,8 @@ export const useSkillStore = create((set) => ({
   setLoading: (loading) => set({ loading })
 }));
 
+
+// poat: set post, mypost, selectedpost, setloading
 export const usePostStore = create((set) => ({
   posts: [],
   myPosts: [],
@@ -80,6 +86,7 @@ export const usePostStore = create((set) => ({
   setLoading: (loading) => set({ loading })
 }));
 
+// chat: setconvo, setcurrentconversation, setmessage, addmessage, unreadcount
 export const useChatStore = create((set) => ({
   conversations: [],
   currentConversation: null,
@@ -95,6 +102,7 @@ export const useChatStore = create((set) => ({
   setUnreadCount: (count) => set({ unreadCount: count })
 }));
 
+// notification: addnotification, removenotification, clearnotification
 export const useNotificationStore = create((set) => ({
   notifications: [],
 
