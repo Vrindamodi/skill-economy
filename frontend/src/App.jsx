@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store';
+import ChatBubble from './components/ChatBubble';
 
 // Pages
 import LandingPage from './pages/LandingPage';
@@ -11,6 +12,7 @@ import SkillDiscoveryPage from './pages/SkillDiscoveryPage';
 import PostDetailPage from './pages/PostDetailPage';
 import ChatPage from './pages/ChatPage';
 import ProfilePage from './pages/ProfilePage';
+import Payment from './pages/Payment';
 
 // Components
 import PrivateRoute from './components/PrivateRoute';
@@ -47,6 +49,14 @@ function App() {
             }
           />
           <Route
+            path="/payments"
+            element={
+              <PrivateRoute>
+                <Payment />
+              </PrivateRoute>
+            }
+          />
+          <Route
             path="/posts/:id"
             element={
               <PrivateRoute>
@@ -74,6 +84,7 @@ function App() {
           {/* Catch all */}
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
+        <ChatBubble />
       </div>
     </Router>
   );

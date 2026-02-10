@@ -47,6 +47,9 @@ const Navigation = () => {
               <Link to="/skills" className="text-dark-600 hover:text-primary-600 transition">
                 Skills
               </Link>
+              <Link to="/payments" className="text-dark-600 hover:text-primary-600 transition">
+                Payments
+              </Link>
               <Link to="/chat" className="relative text-dark-600 hover:text-primary-600 transition">
                 <MessageSquare className="w-5 h-5" />
               </Link>
