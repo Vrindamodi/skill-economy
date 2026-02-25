@@ -18,6 +18,7 @@ const chatRoutes = require('./chatRoutes');
 const sessionRoutes = require('./sessionRoutes');
 const capsuleRoutes = require('./capsuleRoutes');
 const { router: notificationRoutes } = require('./notificationRoutes');
+const aiRoutes = require('./airoutes')
 
 // Initialize Express
 const app = express();
@@ -56,6 +57,7 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/capsules', capsuleRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/ai/', aiRoutes)
 
 // Socket.IO Events
 const userSocketMap = new Map(); // Map userId to socket.id

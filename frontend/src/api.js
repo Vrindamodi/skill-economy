@@ -7,7 +7,8 @@ const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json'
-  }
+  },
+  timeout: 60000
 });
 
 // Add token to requests
@@ -78,6 +79,18 @@ export const chatAPI = {
 // Wallet APIs
 export const walletAPI = {
   getWallet: () => api.get('/users/wallet'),
+};
+
+// AI Assistant APIs
+export const aiAPI = {
+  getRecommendations: (data) => api.post('/ai/recommend', data),
+  analyzeGap: (data) => api.post('/ai/gap-analysis', data),
+  getChatReply: (userMessage, history) => api.post('/ai/chat', { 
+    userMessage, 
+    conversationHistory: history 
+  }),
+  validateSession: (data) => api.post('/ai/validate-outcome', data),
+  matchProvider: (data) => api.post('/ai/match-provider', data),
 };
 
 export default api;

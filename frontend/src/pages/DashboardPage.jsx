@@ -1,210 +1,209 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useAuthStore, usePostStore } from '../store';
-import { postsAPI, skillsAPI, walletAPI } from '../api';
-import { TrendingUp, BookOpen, MessageSquare, Wallet, Award, Clock, Users, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useAuthStore } from '../store';
+import { postsAPI } from '../api';
+import {
+  TrendingUp, BookOpen, MessageSquare, Wallet, Award,
+  Clock, Users, ArrowRight, Zap, MapPin, Briefcase, GraduationCap
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+
+// 1. Define the available modes based on your spec
+const MODES = {
+  LEARN: { id: 'LEARN', label: 'Learn', icon: GraduationCap, theme: 'from-blue-600 to-indigo-600', light: 'bg-blue-50', text: 'text-blue-600' },
+  TEACH: { id: 'TEACH', label: 'Teach', icon: BookOpen, theme: 'from-emerald-600 to-teal-600', light: 'bg-emerald-50', text: 'text-emerald-600' },
+  RENT: { id: 'RENT', label: 'Rent a Skill', icon: Zap, theme: 'from-purple-600 to-pink-600', light: 'bg-purple-50', text: 'text-purple-600' },
+  LOCAL: { id: 'LOCAL', label: 'Local Service', icon: MapPin, theme: 'from-orange-600 to-red-600', light: 'bg-orange-50', text: 'text-orange-600' },
+};
 
 const DashboardPage = () => {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const [stats, setStats] = useState({
-    earnings: 0,
-    sessionsCompleted: 0,
-    skillCount: 0,
-    followers: 0
-  });
-  const [posts, setPosts] = useState([]);
+  const [currentMode, setCurrentMode] = useState(MODES.LEARN);
+  const [stats, setStats] = useState({ earnings: 0, sessions: 0, capsules: 0, activeRequests: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    fetchModeData();
+  }, [currentMode]);
 
-  const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-      
-      // Fetch user posts
-      const postsRes = await postsAPI.getMyPosts();
-      setPosts(postsRes.data.posts.slice(0, 5));
-
-      // Simulate stats (would come from API)
+  const fetchModeData = async () => {
+    setLoading(true);
+    // In a real app, you'd call an API like: dashboardAPI.getStats(currentMode.id)
+    setTimeout(() => {
       setStats({
-        earnings: Math.floor(Math.random() * 50000),
-        sessionsCompleted: Math.floor(Math.random() * 50),
-        skillCount: Math.floor(Math.random() * 20),
-        followers: Math.floor(Math.random() * 500)
+        earnings: currentMode.id === 'LEARN' ? 0 : Math.floor(Math.random() * 20000),
+        sessions: Math.floor(Math.random() * 15),
+        capsules: Math.floor(Math.random() * 8),
+        activeRequests: Math.floor(Math.random() * 5),
       });
-    } catch (error) {
-      console.error('Dashboard Error:', error);
-    } finally {
       setLoading(false);
-    }
+    }, 500);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 }
-    }
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
-  };
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={containerVariants}
-      className="min-h-screen bg-gradient-to-br from-dark-50 via-white to-blue-50"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Welcome Header */}
-        <motion.div variants={itemVariants} className="mb-12">
-          <h1 className="font-display text-4xl font-bold text-dark-900 mb-2">
-            Welcome back, {user?.full_name?.split(' ')[0]}! 👋
-          </h1>
-          <p className="text-dark-600">Track your skills, earnings, and sessions</p>
-        </motion.div>
-
-        {/* Stats Grid */}
-        <motion.div
-          variants={containerVariants}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12"
-        >
-          {[
-            { icon: Wallet, label: 'Total Earned', value: `₹${stats.earnings}`, color: 'text-green-600', bg: 'bg-green-50' },
-            { icon: Award, label: 'Skills Mastered', value: stats.skillCount, color: 'text-blue-600', bg: 'bg-blue-50' },
-            { icon: Clock, label: 'Sessions Done', value: stats.sessionsCompleted, color: 'text-purple-600', bg: 'bg-purple-50' },
-            { icon: Users, label: 'Followers', value: stats.followers, color: 'text-orange-600', bg: 'bg-orange-50' },
-          ].map((stat, index) => (
-            <motion.div
-              key={index}
-              variants={itemVariants}
-              whileHover={{ translateY: -5 }}
-              className={`${stat.bg} rounded-xl p-6 border border-dark-200 hover:shadow-medium transition`}
-            >
-              <stat.icon className={`w-8 h-8 ${stat.color} mb-3`} />
-              <p className="text-dark-600 text-sm mb-2">{stat.label}</p>
-              <p className="font-display text-3xl font-bold text-dark-900">{stat.value}</p>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Quick Actions */}
-        <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          {[
-            { title: 'Create Skill Post', desc: 'Offer your expertise', color: 'from-primary-500 to-primary-600' },
-            { title: 'Browse Skills', desc: 'Learn something new', color: 'from-secondary-500 to-secondary-600' },
-            { title: 'My Messages', desc: 'Check conversations', color: 'from-accent-500 to-accent-600' },
-          ].map((action, index) => (
-            <motion.button
-              key={index}
-              variants={itemVariants}
-              whileHover={{ scale: 1.02 }}
-              onClick={() => {
-                if (index === 0) navigate('/posts');
-                else if (index === 1) navigate('/skills');
-                else navigate('/chat');
-              }}
-              className={`bg-gradient-to-br ${action.color} text-white rounded-xl p-6 text-left hover:shadow-medium transition group`}
-            >
-              <h3 className="font-bold text-lg mb-1">{action.title}</h3>
-              <p className="text-sm opacity-90 mb-4">{action.desc}</p>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition" />
-            </motion.button>
-          ))}
-        </motion.div>
-
-        {/* Recent Activity */}
-        <motion.div variants={itemVariants} className="bg-white rounded-xl shadow-soft border border-dark-200 p-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="font-display text-2xl font-bold text-dark-900">Recent Activity</h2>
+    <div className="min-h-screen bg-slate-50 font-sans pb-20">
+      {/* 2. MODE SWITCHER BAR */}
+      <div className="bg-white border-b sticky top-0 z-30 px-4 py-4 shadow-sm">
+        <div className="max-w-7xl mx-auto flex gap-2 overflow-x-auto no-scrollbar">
+          {Object.values(MODES).map((mode) => (
             <button
-              onClick={() => navigate('/posts')}
-              className="text-primary-600 hover:text-primary-700 font-medium text-sm flex items-center space-x-2"
+              key={mode.id}
+              onClick={() => setCurrentMode(mode)}
+              className={`flex items-center gap-2 px-5 py-2 rounded-full text-sm font-bold transition-all whitespace-nowrap
+                ${currentMode.id === mode.id
+                  ? `${mode.theme} shadow-lg scale-105`
+                  : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
             >
-              <span>View all</span>
-              <ArrowRight className="w-4 h-4" />
+              <mode.icon className="w-4 h-4" />
+              {mode.label}
             </button>
-          </div>
-
-          {loading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-16 bg-dark-100 rounded-lg animate-pulse" />
-              ))}
-            </div>
-          ) : posts.length > 0 ? (
-            <div className="space-y-4">
-              {posts.map((post, index) => (
-                <motion.div
-                  key={post.id}
-                  variants={itemVariants}
-                  whileHover={{ backgroundColor: '#f9fafb' }}
-                  onClick={() => navigate(`/posts/${post.id}`)}
-                  className="p-4 border border-dark-200 rounded-lg hover:shadow-soft transition cursor-pointer"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-dark-900">{post.title}</h3>
-                      <p className="text-sm text-dark-600 mt-1">{post.description.substring(0, 100)}...</p>
-                    </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                      post.mode === 'learn' ? 'bg-blue-100 text-blue-700' :
-                      post.mode === 'teach' ? 'bg-green-100 text-green-700' :
-                      'bg-purple-100 text-purple-700'
-                    }`}>
-                      {post.mode}
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-4 mt-3 text-sm text-dark-500">
-                    <span>💰 ₹{post.budget}</span>
-                    <span>⏱️ {post.duration_minutes} mins</span>
-                    <span>❤️ {post.likes_count} likes</span>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <BookOpen className="w-12 h-12 text-dark-300 mx-auto mb-4" />
-              <p className="text-dark-600">No activity yet</p>
-              <button
-                onClick={() => navigate('/posts')}
-                className="mt-4 px-6 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition"
-              >
-                Create Your First Post
-              </button>
-            </div>
-          )}
-        </motion.div>
-
-        {/* Weekly Earnings Chart (Placeholder) */}
-        <motion.div variants={itemVariants} className="mt-12 bg-white rounded-xl shadow-soft border border-dark-200 p-8">
-          <h2 className="font-display text-2xl font-bold text-dark-900 mb-6">This Week's Earnings</h2>
-          <div className="h-64 bg-gradient-to-b from-primary-50 to-transparent rounded-lg flex items-end justify-around px-6">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => (
-              <div key={day} className="flex flex-col items-center space-y-2">
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: `${Math.random() * 100 + 20}%` }}
-                  transition={{ delay: index * 0.1 }}
-                  className="w-8 bg-gradient-hero rounded-t-lg"
-                />
-                <span className="text-xs text-dark-600">{day}</span>
-              </div>
-            ))}
-          </div>
-        </motion.div>
+          ))}
+        </div>
       </div>
-    </motion.div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* 3. DYNAMIC HEADER */}
+        <div className="mb-10 flex justify-between items-end">
+          <div>
+            <h1 className="text-3xl font-black text-slate-900">
+              {currentMode.id === 'LEARN' ? "What's next on your path?" : "Ready to earn?"}
+            </h1>
+            <p className="text-slate-500">Currently in <span className={`font-bold ${currentMode.text}`}>{currentMode.label} Mode</span></p>
+          </div>
+          <div className="hidden md:block">
+            <div className="flex items-center gap-2 bg-white p-2 rounded-xl border shadow-sm">
+              <div className="w-10 h-10 rounded-full bg-slate-200" />
+              <div>
+                <p className="text-xs font-bold text-slate-400">TRUST ENGINE</p>
+                <p className="text-sm font-black text-slate-900">Level 4 (98%)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. MODE-SPECIFIC STATS */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+          <StatCard icon={Wallet} label="Earnings" value={`₹${stats.earnings}`} active={currentMode.id !== 'LEARN'} />
+          <StatCard icon={Award} label="Skill Capsules" value={stats.capsules} active={true} />
+          <StatCard icon={Clock} label="Live Sessions" value={stats.sessions} active={true} />
+          <StatCard icon={MessageSquare} label="Requests" value={stats.activeRequests} active={true} />
+        </div>
+
+        {/* Quick Actions Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12 py-8">
+
+          {/* Dynamic Action: Find Mentor / Post Service */}
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              if (currentMode.id === 'LEARN') {
+                navigate('/skills');
+              } else {
+                navigate('/create');
+              }
+            }}
+            className={`bg-gradient-to-br ${currentMode.theme} p-8 rounded-[2rem] text-white relative overflow-hidden group cursor-pointer shadow-xl`}
+          >
+            <div className="relative z-10">
+              <h3 className="text-3xl font-black mb-2">
+                {currentMode.id === 'LEARN' ? "Find a Mentor" : "Post a Service"}
+              </h3>
+              <p className="text-white/80 text-sm mb-6 max-w-[240px]">
+                {currentMode.id === 'LEARN'
+                  ? "Browse top-rated experts and master new skills."
+                  : "List your micro-skills and start earning today."}
+              </p>
+              <div className="flex items-center gap-2 font-bold text-sm">
+                Get Started <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+              </div>
+            </div>
+            {/* Large Decorative Icon */}
+            <currentMode.icon className="absolute -bottom-4 -right-4 w-32 h-32 text-white/10 group-hover:scale-110 transition-transform" />
+          </motion.div>
+
+          {/* AI Skill Gap Navigator Action */}
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate('/navigator')}
+            className="bg-gradient-to-br from-slate-800 to-slate-900 p-8 rounded-[2rem] text-white relative overflow-hidden group cursor-pointer shadow-xl"
+          >
+            <div className="relative z-10">
+              <h3 className="text-3xl font-black mb-2 flex items-center gap-2">
+                Skill Gap Navigator <Zap className="w-5 h-5 text-yellow-400" />
+              </h3>
+              <p className="text-white/80 text-sm mb-6 max-w-[240px]">
+                Let AI calculate your fastest path to ₹50,000/month.
+              </p>
+              <div className="flex items-center gap-2 font-bold text-sm">
+                View Roadmap <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+              </div>
+            </div>
+            <TrendingUp className="absolute -bottom-4 -right-4 w-32 h-32 text-white/10 group-hover:scale-110 transition-transform" />
+          </motion.div>
+
+        </div>
+        {/* 6. RECENT ACTIVITY TABLE */}
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="p-6 border-b flex justify-between items-center">
+            <h3 className="font-black text-xl">Recent {currentMode.label} Activity</h3>
+            <button className="text-sm font-bold text-slate-400 hover:text-slate-900">View All</button>
+          </div>
+          <div className="p-0">
+            {loading ? (
+              <div className="p-10 text-center animate-pulse text-slate-400">Loading your {currentMode.id} history...</div>
+            ) : (
+              <div className="divide-y">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-12 h-12 rounded-2xl ${currentMode.light} flex items-center justify-center`}>
+                        <currentMode.icon className={`w-6 h-6 ${currentMode.text}`} />
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-900">Advanced Web Scraping</p>
+                        <p className="text-xs text-slate-500">Session ID: #SK-9920 • 2 days ago</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-black text-slate-900">{currentMode.id === 'LEARN' ? '- ₹1200' : '+ ₹1200'}</p>
+                      <span className="text-[10px] font-black uppercase px-2 py-1 bg-green-100 text-green-700 rounded-md">Completed</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
+
+// Sub-components for cleaner code
+const StatCard = ({ icon: Icon, label, value, active }) => (
+  <div className={`bg-white p-5 rounded-3xl border border-slate-200 shadow-sm ${!active && 'opacity-30'}`}>
+    <Icon className="w-6 h-6 text-slate-400 mb-3" />
+    <p className="text-xs font-bold text-slate-500 uppercase tracking-tight">{label}</p>
+    <p className="text-2xl font-black text-slate-900">{active ? value : '--'}</p>
+  </div>
+);
+
+const ActionCard = ({ title, desc, theme, icon: Icon }) => (
+  <div className={`bg-gradient-to-br ${theme} p-8 rounded-[2rem] text-white relative overflow-hidden group cursor-pointer`}>
+    <div className="relative z-10">
+      <h3 className="text-2xl font-black mb-2">{title}</h3>
+      <p className="text-white/80 text-sm mb-6 max-w-[200px]">{desc}</p>
+      <div className="flex items-center gap-2 font-bold text-sm">
+        Start Now <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+      </div>
+    </div>
+    <Icon className="absolute -bottom-4 -right-4 w-32 h-32 text-white/10 group-hover:scale-110 transition-transform" />
+  </div>
+);
 
 export default DashboardPage;

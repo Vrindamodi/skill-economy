@@ -98,7 +98,7 @@ const ProfilePage = () => {
                 {/* Avatar */}
                 <motion.div
                   whileHover={{ scale: 1.05 }}
-                  className="w-32 h-32 rounded-xl bg-gradient-hero border-4 border-white shadow-medium flex items-center justify-center text-white text-4xl font-bold cursor-pointer relative group"
+                  className="w-32 h-32 rounded-xl mt-4 bg-gradient-hero border-4 border-white shadow-medium flex items-center justify-center text-white text-4xl font-bold cursor-pointer relative group"
                 >
                   {user?.full_name?.charAt(0)}
                   <div className="absolute inset-0 bg-black bg-opacity-50 rounded-xl opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
